@@ -1,0 +1,129 @@
+﻿@model TaskOneDraft.Models.Claims
+
+@{
+    ViewData["Title"] = "Claims";
+}
+<h2>Submit Claims</h2>
+
+<form asp-action="Claims" method="post" enctype="multipart/form-data" id="claimForm">
+    <div class="form-group">
+        <label asp-for="LecturerID"></label>
+        <input asp-for="LecturerID" class="form-control" required />
+        <span asp-validation-for="LecturerID" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="FirstName"></label>
+        <input asp-for="FirstName" class="form-control" required />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="LastName"></label>
+        <input asp-for="LastName" class="form-control" required />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="ClaimsPeriodStart"></label>
+        <input asp-for="ClaimsPeriodStart" class="form-control" required />
+        <span asp-validation-for="ClaimsPeriodStart" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="ClaimsPeriodEnd"></label>
+        <input asp-for="ClaimsPeriodEnd" class="form-control" required />
+        <span asp-validation-for="ClaimsPeriodEnd" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="HoursWorked"></label>
+        <input asp-for="HoursWorked" class="form-control" id="hoursWorked" required />
+        <span asp-validation-for="HoursWorked" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="RatePerHour"></label>
+        <input asp-for="RatePerHour" class="form-control" id="ratePerHour" required />
+        <span asp-validation-for="RatePerHour" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="DescriptionOfWork"></label>
+        <input asp-for="DescriptionOfWork" class="form-control" required />
+        <span asp-validation-for="DescriptionOfWork" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="SupportingDocuments"></label>
+        <input asp-for="SupportingDocuments" type="file" multiple class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit</button>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            $('#claimForm').on('submit', function (event) {
+                event.preventDefault();
+
+                // Clear previous toastr messages
+                toastr.clear();
+
+                // Validate required fields
+                var isValid = true;
+                $('#claimForm input[required]').each(function () {
+                    if ($(this).val() === '') {
+                        isValid = false;
+                        return false; // Break out of the loop
+                    }
+                });
+
+                if (!isValid) {
+                    toastr.error('Error: Details missing. Please fill in all required fields.', 'Form Error', {
+                        "positionClass": "toast-top-right",
+                        "timeOut": "5000",
+                        "closeButton": true,
+                        "progressBar": true
+                    });
+                    return; // Prevent further execution
+                }
+
+                // If valid, calculate total amount
+                var hoursWorked = parseFloat($('#hoursWorked').val()) || 0;
+                var ratePerHour = parseFloat($('#ratePerHour').val()) || 0;
+                var totalAmount = hoursWorked * ratePerHour;
+
+                // Show amount calculated toastr
+                toastr.success('Total amount due: ' + totalAmount.toFixed(2), 'Amount Calculated', {
+                    "positionClass": "toast-top-right",
+                    "timeOut": "5000",
+                    "closeButton": true,
+                    "progressBar": true
+                });
+
+                // Show submission success toastr after a delay
+                setTimeout(function () {
+                    toastr.success('Claim has been submitted successfully!', 'Submission Successful', {
+                        "positionClass": "toast-top-right",
+                        "timeOut": "5000",
+                        "closeButton": true,
+                        "progressBar": true
+                    });
+
+                    // Delay form submission to allow toastr to show
+                    setTimeout(function () {
+                        $('#claimForm')[0].submit();
+                    }, 1000);
+                }, 1000);
+            });
+        });
+    </script>
+}

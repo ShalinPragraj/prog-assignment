@@ -44,7 +44,7 @@
                                 </li>
                             }
 
-                            @* Display "Approve Claims" and "Claims List" links only for Academic Managers *@
+                            @* Display Claims link for Academic Managers *@
                             @if (User.IsInRole("Academic Manager"))
                             {
                                 <li class="nav-item">
@@ -53,11 +53,11 @@
                                
                             }
 
-                            @* Display "Verify Claims" link only for Programme Coordinators *@
+                            @* Display Claims link for Programme Coordinators *@
                             @if (User.IsInRole("Programme Coordinator"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="" asp-controller="Claims" asp-action="VerifyClaims">Verify Claims</a>
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Claims" asp-action="List">Claims List</a>
                                 </li>
                             }
                         }
@@ -65,9 +65,19 @@
                         @* Only Admins can see this tab *@
                         @if (User.IsInRole("Admin"))
                         {
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Claims" asp-action="Claims">Submit Claims</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Claims" asp-action="List">Claims List</a>
+                            </li>
+
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Roles" asp-action="Create">Create Roles</a>
                             </li>
+
                         }
                     </ul>
 

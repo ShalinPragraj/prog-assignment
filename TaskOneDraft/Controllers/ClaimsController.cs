@@ -21,10 +21,8 @@ namespace TaskOneDraft.Controllers
         [Authorize(Roles = "Lecturer, Admin")]
         public IActionResult Claims()
         {
-            return View(); 
+            return View();
         }
-
-
 
         // POST: Claims/Create (For Lecturer)
         [HttpPost]
@@ -59,7 +57,7 @@ namespace TaskOneDraft.Controllers
                 }
 
                 claims.TotalAmount = claims.HoursWorked * claims.RatePerHour;
-                claims.Status = "Pending Verification"; // Claim submitted by lecturer is marked as pending verification
+                claims.Status = "Pending"; // Status is set to Pending by default
                 _context.Add(claims);
                 await _context.SaveChangesAsync();
 
@@ -69,52 +67,17 @@ namespace TaskOneDraft.Controllers
             return View(claims);
         }
 
-        // GET: Claims/VerifyClaims (For Programme Coordinator)
-        [Authorize(Roles = "Programme Coordinator, Admin")] // Admins can access this page as well
-        public async Task<IActionResult> VerifyClaims()
+        // GET: Claims/List (For All Roles)
+        [Authorize(Roles = "Lecturer, Programme Coordinator, Academic Manager, Admin")]
+        public async Task<IActionResult> List()
         {
-            var claims = await _context.Claims
-                .Where(c => c.Status == "Pending Verification")
-                .ToListAsync();
-
+            var claims = await _context.Claims.ToListAsync();
             return View(claims);
         }
 
-        // POST: Claims/Verify (Programme Coordinator verifies the claim)
+        // POST: Claims/Approve (For Academic Manager, Programme Coordinator, and Admin)
         [HttpPost]
-        [Authorize(Roles = "Programme Coordinator, Admin")]
-        public IActionResult Verify(int id)
-        {
-            var claim = _context.Claims.Find(id);
-            if (claim == null)
-            {
-                TempData["Message"] = "Claim not found";
-                TempData["MessageType"] = "error";
-                return RedirectToAction("VerifyClaims");
-            }
-
-            claim.Status = "Verified";
-            _context.SaveChanges();
-
-            TempData["Message"] = "Claim has been verified";
-            TempData["MessageType"] = "success";
-            return RedirectToAction("VerifyClaims");
-        }
-
-        // GET: Claims/ApproveClaims (For Academic Manager)
-        [Authorize(Roles = "Academic Manager, Admin")] // Admins can access this page as well
-        public async Task<IActionResult> ApproveClaims()
-        {
-            var claims = await _context.Claims
-                .Where(c => c.Status == "Verified")
-                .ToListAsync();
-
-            return View(claims);
-        }
-
-        // POST: Claims/Approve (Academic Manager approves the claim)
-        [HttpPost]
-        [Authorize(Roles = "Academic Manager, Admin")]
+        [Authorize(Roles = "Programme Coordinator, Academic Manager, Admin")]
         public IActionResult Approve(int id)
         {
             var claim = _context.Claims.Find(id);
@@ -122,7 +85,7 @@ namespace TaskOneDraft.Controllers
             {
                 TempData["Message"] = "Claim not found";
                 TempData["MessageType"] = "error";
-                return RedirectToAction("ApproveClaims");
+                return RedirectToAction("List");
             }
 
             claim.Status = "Approved";
@@ -130,12 +93,12 @@ namespace TaskOneDraft.Controllers
 
             TempData["Message"] = "Claim has been approved";
             TempData["MessageType"] = "success";
-            return RedirectToAction("ApproveClaims");
+            return RedirectToAction("List");
         }
 
-        // POST: Claims/Reject (Academic Manager rejects the claim)
+        // POST: Claims/Reject (For Academic Manager, Programme Coordinator, and Admin)
         [HttpPost]
-        [Authorize(Roles = "Academic Manager, Admin")]
+        [Authorize(Roles = "Programme Coordinator, Academic Manager, Admin")]
         public IActionResult Reject(int id)
         {
             var claim = _context.Claims.Find(id);
@@ -143,7 +106,7 @@ namespace TaskOneDraft.Controllers
             {
                 TempData["Message"] = "Claim not found";
                 TempData["MessageType"] = "error";
-                return RedirectToAction("ApproveClaims");
+                return RedirectToAction("List");
             }
 
             claim.Status = "Rejected";
@@ -151,7 +114,42 @@ namespace TaskOneDraft.Controllers
 
             TempData["Message"] = "Claim has been rejected";
             TempData["MessageType"] = "error";
-            return RedirectToAction("ApproveClaims");
+            return RedirectToAction("List");
+        }
+
+        // POST: Claims/Delete (Only Admin can delete claims)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var claim = await _context.Claims.FindAsync(id);
+            if (claim == null)
+            {
+                TempData["Message"] = "Claim not found";
+                TempData["MessageType"] = "error";
+                return RedirectToAction("List");
+            }
+
+            _context.Claims.Remove(claim);
+            await _context.SaveChangesAsync();
+
+            TempData["Message"] = "Claim has been deleted";
+            TempData["MessageType"] = "success";
+            return RedirectToAction("List");
+        }
+
+        // POST: Claims/DeleteAll (For Admins, to delete all claims)
+        [HttpPost]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteAllClaims()
+        {
+            var allClaims = await _context.Claims.ToListAsync();
+            _context.Claims.RemoveRange(allClaims);
+            await _context.SaveChangesAsync();
+
+            TempData["Message"] = "All claims have been deleted";
+            TempData["MessageType"] = "success";
+            return RedirectToAction("List");
         }
 
         public IActionResult ClaimSubmitted()

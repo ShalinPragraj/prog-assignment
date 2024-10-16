@@ -33,30 +33,44 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        
-                        @if (User.Identity.IsAuthenticated)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Claims" asp-action="Claims">Submit a claim</a>
-                            </li>
-                        }
 
                         @if (User.Identity.IsAuthenticated)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Claims" asp-action="List">View Claims</a>
-                            </li>
+                            @* Display "Submit Claims" link only for Lecturers *@
+                            @if (User.IsInRole("Lecturer"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Claims" asp-action="Claims">Submit Claims</a>
+                                </li>
+                            }
+
+                            @* Display "Approve Claims" and "Claims List" links only for Academic Managers *@
+                            @if (User.IsInRole("Academic Manager"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Claims" asp-action="List">Claims List</a>
+                                </li>
+                               
+                            }
+
+                            @* Display "Verify Claims" link only for Programme Coordinators *@
+                            @if (User.IsInRole("Programme Coordinator"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Claims" asp-action="VerifyClaims">Verify Claims</a>
+                                </li>
+                            }
                         }
 
-                        <!-- Only Admins can see this tab -->
+                        @* Only Admins can see this tab *@
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Roles" asp-action="Create">Create Roles</a>
                             </li>
                         }
-
                     </ul>
+
                     <partial name="_LoginPartial" />
                 </div>
             </div>

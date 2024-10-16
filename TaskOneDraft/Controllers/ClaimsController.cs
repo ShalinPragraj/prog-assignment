@@ -17,16 +17,18 @@ namespace TaskOneDraft.Controllers
             _webHostEnvironment = webHostEnvironment;
         }
 
-        // GET: Claims/Create (For Lecturer)
-        [Authorize(Roles = "Lecturer")]
+        // GET: Claims/SubmitClaims (For Lecturer)
+        [Authorize(Roles = "Lecturer, Admin")]
         public IActionResult Claims()
         {
-            return View();
+            return View(); 
         }
+
+
 
         // POST: Claims/Create (For Lecturer)
         [HttpPost]
-        [Authorize(Roles = "Lecturer")]
+        [Authorize(Roles = "Lecturer, Admin")]
         public async Task<IActionResult> Claims(Claims claims)
         {
             if (ModelState.IsValid)
@@ -68,7 +70,7 @@ namespace TaskOneDraft.Controllers
         }
 
         // GET: Claims/VerifyClaims (For Programme Coordinator)
-        [Authorize(Roles = "Programme Coordinator")]
+        [Authorize(Roles = "Programme Coordinator, Admin")] // Admins can access this page as well
         public async Task<IActionResult> VerifyClaims()
         {
             var claims = await _context.Claims
@@ -80,7 +82,7 @@ namespace TaskOneDraft.Controllers
 
         // POST: Claims/Verify (Programme Coordinator verifies the claim)
         [HttpPost]
-        [Authorize(Roles = "Programme Coordinator")]
+        [Authorize(Roles = "Programme Coordinator, Admin")]
         public IActionResult Verify(int id)
         {
             var claim = _context.Claims.Find(id);
@@ -100,7 +102,7 @@ namespace TaskOneDraft.Controllers
         }
 
         // GET: Claims/ApproveClaims (For Academic Manager)
-        [Authorize(Roles = "Academic Manager")]
+        [Authorize(Roles = "Academic Manager, Admin")] // Admins can access this page as well
         public async Task<IActionResult> ApproveClaims()
         {
             var claims = await _context.Claims
@@ -112,7 +114,7 @@ namespace TaskOneDraft.Controllers
 
         // POST: Claims/Approve (Academic Manager approves the claim)
         [HttpPost]
-        [Authorize(Roles = "Academic Manager")]
+        [Authorize(Roles = "Academic Manager, Admin")]
         public IActionResult Approve(int id)
         {
             var claim = _context.Claims.Find(id);
@@ -133,7 +135,7 @@ namespace TaskOneDraft.Controllers
 
         // POST: Claims/Reject (Academic Manager rejects the claim)
         [HttpPost]
-        [Authorize(Roles = "Academic Manager")]
+        [Authorize(Roles = "Academic Manager, Admin")]
         public IActionResult Reject(int id)
         {
             var claim = _context.Claims.Find(id);

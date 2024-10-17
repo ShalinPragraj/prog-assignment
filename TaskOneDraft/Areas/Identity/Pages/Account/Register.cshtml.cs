@@ -72,11 +72,11 @@ namespace TaskOneDraft.Areas.Identity.Pages.Account
 
             [Required]
             [Display(Name = "First Name")]
-            public string FirstName { get; set; } // First Name field
+            public string FirstName { get; set; }
 
             [Required]
             [Display(Name = "Last Name")]
-            public string LastName { get; set; } // Last Name field
+            public string LastName { get; set; }
 
             [Required]
             [Display(Name = "Role")]
@@ -98,16 +98,19 @@ namespace TaskOneDraft.Areas.Identity.Pages.Account
             {
                 var user = CreateUser();
 
+                // Set the email and username
                 await _userStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
 
-                // Store the selected role
+                // Assign role, first name, and last name
                 user.UserRole = Input.Role;
-                user.FirstName = Input.FirstName; // Set FirstName
-                user.LastName = Input.LastName; // Set LastName
+                user.FirstName = Input.FirstName;
+                user.LastName = Input.LastName;
 
+                // Create the user
                 var result = await _userManager.CreateAsync(user, Input.Password);
 
+                // Handle successful registration
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User created a new account with password.");
@@ -138,25 +141,22 @@ namespace TaskOneDraft.Areas.Identity.Pages.Account
                     }
                 }
 
-                
+                // Add errors if user creation fails
                 foreach (var error in result.Errors)
                 {
                     ModelState.AddModelError(string.Empty, error.Description);
                 }
             }
-            else
+
+            // Add validation errors to log
+            foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
             {
-                
-                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    _logger.LogError(error.ErrorMessage);
-                }
+                _logger.LogError(error.ErrorMessage);
             }
 
-            
+            // If we got this far, something failed, redisplay the form
             return Page();
         }
-
 
         private ApplicationUser CreateUser()
         {

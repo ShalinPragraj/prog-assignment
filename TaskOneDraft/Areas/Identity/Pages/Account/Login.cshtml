@@ -1,5 +1,5 @@
 ﻿@page
-@model TaskOneDraft.Areas.Identity.Pages.Account.LoginModel
+@model LoginModel
 @{
     ViewData["Title"] = "Log in";
 }
@@ -14,11 +14,11 @@
                 <div class="form-group">
                     <label asp-for="Input.Role" class="control-label"></label>
                     <select asp-for="Input.Role" class="form-control">
-                        <option value="">-- Select a Role --</option> <!-- Default option -->
-                        <option value="Admin">Admin</option> <!-- Added admin option -->
+                        <option value="">-- Select a Role --</option>
+                        <option value="Admin">Admin</option>
                         <option value="Lecturer">Lecturer</option>
                         <option value="Programme Coordinator">Programme Coordinator</option>
-                        <option value="AcademicManager">Academic Manager</option>
+                        <option value="Academic Manager">Academic Manager</option>
                     </select>
                     <span asp-validation-for="Input.Role" class="text-danger"></span>
                 </div>
@@ -31,7 +31,7 @@
 
                 <div class="form-group">
                     <label asp-for="Input.Password" class="control-label"></label>
-                    <input asp-for="Input.Password" class="form-control" type="password" /> <!-- Set type to password -->
+                    <input asp-for="Input.Password" class="form-control" type="password" />
                     <span asp-validation-for="Input.Password" class="text-danger"></span>
                 </div>
 
@@ -44,6 +44,29 @@
 
                 <button type="submit" class="btn btn-primary">Log in</button>
             </form>
+
+            <!-- Display validation errors -->
+            @if (!ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <li>@error.ErrorMessage</li>
+                        }
+                    </ul>
+                </div>
+            }
+
+            <div class="text-center">
+                <p>
+                    <a asp-page="./ForgotPassword">Forgot your password?</a>
+                </p>
+            </div>
         </section>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

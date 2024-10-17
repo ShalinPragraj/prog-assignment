@@ -33,8 +33,17 @@ namespace TaskOneDraft.Models
         public List<IFormFile> SupportingDocuments { get; set; }
 
         //status tag/ property
-        public string Status { get; set; }
+        private string _status = "Pending"; 
+        public string Status
+        {
+            get => _status;
+            set => _status = value ?? "Pending"; 
+        }
 
+       
+        public Claims()
+        {
+            Status = "Pending"; 
+        }
     }
 }
- 

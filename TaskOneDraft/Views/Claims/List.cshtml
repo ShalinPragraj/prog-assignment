@@ -17,9 +17,9 @@
             <th>Period End</th>
             <th>Hours Worked</th>
             <th>Rate per Hour</th>
-            <th>Total Hours</th>
+            <th>Total Amount</th>
             <th>Description</th>
-            <th>File</th> <!-- Optional column for file links -->
+            <th>File</th>
             <th>Status</th>
             <th>Actions</th>
         </tr>
@@ -36,7 +36,7 @@
                 <td>@claim.ClaimsPeriodEnd.ToShortDateString()</td>
                 <td>@claim.HoursWorked</td>
                 <td>@claim.RatePerHour</td>
-                <td>@claim.HoursWorked</td>
+                <td>@claim.TotalAmount</td>
                 <td>@claim.DescriptionOfWork</td>
                 <td>
                     @if (!string.IsNullOrEmpty(claim.FilePath))
@@ -48,17 +48,33 @@
                         <span>No file</span>
                     }
                 </td>
-                <td>@claim.Status</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(claim.Status))
+                    {
+                        <span>@claim.Status</span>
+                    }
+                    else
+                    {
+                        <span>Pending</span>
+                    }
+                </td>
                 <td>
                     @if (User.IsInRole("Programme Coordinator") || User.IsInRole("Academic Manager") || User.IsInRole("Admin"))
                     {
-                        <a href="@Url.Action("Approve", new { id = claim.Id })" class="btn btn-success">Approve</a>
-                        <a href="@Url.Action("Reject", new { id = claim.Id })" class="btn btn-danger">Reject</a>
+                        <form action="@Url.Action("Approve", new { id = claim.Id })" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-success">Approve</button>
+                        </form>
+                        <form action="@Url.Action("Reject", new { id = claim.Id })" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger">Reject</button>
+                        </form>
                     }
 
                     @if (User.IsInRole("Admin"))
                     {
                         <form action="@Url.Action("Delete", new { id = claim.Id })" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
                             <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this claim?');">Delete</button>
                         </form>
                     }

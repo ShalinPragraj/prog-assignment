@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskOneDraft.Areas.Identity.Data;
 using TaskOneDraft.Models;
+using System.Diagnostics; // For logging
+using System.IO; // For file handling
 
 namespace TaskOneDraft.Controllers
 {
@@ -24,47 +26,77 @@ namespace TaskOneDraft.Controllers
             return View();
         }
 
-        // POST: Claims/Create (For Lecturer)
         [HttpPost]
         [Authorize(Roles = "Lecturer, Admin")]
-        public async Task<IActionResult> Claims(Claims claims)
+        public async Task<IActionResult> Claims(TaskOneDraft.Models.Claims claims)
         {
+            Debug.WriteLine("Form Submitted");
+
             if (ModelState.IsValid)
             {
-                if (claims.SupportingDocuments != null && claims.SupportingDocuments.Any())
+                try
                 {
-                    string uploadPath = Path.Combine(_webHostEnvironment.WebRootPath, "uploads");
-                    if (!Directory.Exists(uploadPath))
-                    {
-                        Directory.CreateDirectory(uploadPath);
-                    }
+                    // Calculate total amount
+                    claims.TotalAmount = claims.HoursWorked * claims.RatePerHour;
+                    // No need to set status again, it's already "Pending"
+                    claims.FilePath = await HandleFileUploads(claims); // Handle file uploads
 
-                    foreach (var file in claims.SupportingDocuments)
+                    // Add claim to context and save changes
+                    await _context.Claims.AddAsync(claims); // Use AddAsync for better performance
+                    await _context.SaveChangesAsync();
+                    Debug.WriteLine("Claim Saved Successfully");
+
+                    return RedirectToAction(nameof(ClaimSubmitted));
+                }
+                catch (Exception ex)
+                {
+                    // Log error
+                    Debug.WriteLine("Error saving claim: " + ex.Message);
+                    ModelState.AddModelError(string.Empty, "An error occurred while saving the claim. Please try again.");
+                }
+            }
+            else
+            {
+                Debug.WriteLine("ModelState Invalid: " + string.Join("; ", ModelState.Values
+                                     .SelectMany(v => v.Errors)
+                                     .Select(e => e.ErrorMessage)));
+            }
+
+            return View(claims); // Return view with validation errors
+        }
+
+
+        private async Task<string> HandleFileUploads(Claims claims)
+        {
+            if (claims.SupportingDocuments != null && claims.SupportingDocuments.Any())
+            {
+                string uploadPath = Path.Combine(_webHostEnvironment.WebRootPath, "uploads");
+                if (!Directory.Exists(uploadPath))
+                {
+                    Directory.CreateDirectory(uploadPath);
+                }
+
+                var filePaths = new List<string>(); // List to store all file paths
+
+                foreach (var file in claims.SupportingDocuments)
+                {
+                    if (file.Length > 0)
                     {
-                        if (file.Length > 0)
+                        string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+                        string filePath = Path.Combine(uploadPath, fileName);
+
+                        using (var stream = new FileStream(filePath, FileMode.Create))
                         {
-                            string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                            string filePath = Path.Combine(uploadPath, fileName);
-
-                            using (var stream = new FileStream(filePath, FileMode.Create))
-                            {
-                                await file.CopyToAsync(stream);
-                            }
-
-                            claims.FilePath = fileName;
+                            await file.CopyToAsync(stream);
                         }
+
+                        filePaths.Add(fileName); // Store each file path
                     }
                 }
 
-                claims.TotalAmount = claims.HoursWorked * claims.RatePerHour;
-                claims.Status = "Pending"; // Status is set to Pending by default
-                _context.Add(claims);
-                await _context.SaveChangesAsync();
-
-                return RedirectToAction(nameof(ClaimSubmitted));
+                return string.Join(";", filePaths); // Join paths with a separator to store multiple files
             }
-
-            return View(claims);
+            return null;
         }
 
         // GET: Claims/List (For All Roles)
@@ -75,12 +107,12 @@ namespace TaskOneDraft.Controllers
             return View(claims);
         }
 
-        // POST: Claims/Approve (For Academic Manager, Programme Coordinator, and Admin)
+        // POST: Claims/Approve
         [HttpPost]
         [Authorize(Roles = "Programme Coordinator, Academic Manager, Admin")]
-        public IActionResult Approve(int id)
+        public async Task<IActionResult> Approve(int id)
         {
-            var claim = _context.Claims.Find(id);
+            var claim = await _context.Claims.FindAsync(id);
             if (claim == null)
             {
                 TempData["Message"] = "Claim not found";
@@ -89,19 +121,19 @@ namespace TaskOneDraft.Controllers
             }
 
             claim.Status = "Approved";
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             TempData["Message"] = "Claim has been approved";
             TempData["MessageType"] = "success";
             return RedirectToAction("List");
         }
 
-        // POST: Claims/Reject (For Academic Manager, Programme Coordinator, and Admin)
+        // POST: Claims/Reject
         [HttpPost]
         [Authorize(Roles = "Programme Coordinator, Academic Manager, Admin")]
-        public IActionResult Reject(int id)
+        public async Task<IActionResult> Reject(int id)
         {
-            var claim = _context.Claims.Find(id);
+            var claim = await _context.Claims.FindAsync(id);
             if (claim == null)
             {
                 TempData["Message"] = "Claim not found";
@@ -110,7 +142,7 @@ namespace TaskOneDraft.Controllers
             }
 
             claim.Status = "Rejected";
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
 
             TempData["Message"] = "Claim has been rejected";
             TempData["MessageType"] = "error";
@@ -138,7 +170,7 @@ namespace TaskOneDraft.Controllers
             return RedirectToAction("List");
         }
 
-        // POST: Claims/DeleteAll (For Admins, to delete all claims)
+        // POST: Claims/DeleteAll (For Admins)
         [HttpPost]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteAllClaims()

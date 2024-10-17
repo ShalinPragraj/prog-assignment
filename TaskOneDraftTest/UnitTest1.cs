@@ -103,7 +103,7 @@ namespace TaskOneDraftTest
             Assert.False(_controller.ModelState.IsValid);
         }
         [Fact]
-        public void Approve_ClaimFound_RedirectToList()
+        public async Task Approve_ClaimFound_RedirectToList()
         {
             // Arrange
             var claim = new Claims
@@ -123,18 +123,19 @@ namespace TaskOneDraftTest
             _context.Claims.Add(claim);
             _context.SaveChanges();
 
-            //Act 
-            var result = _controller.Approve(claim.Id);
+            // Act
+            var result = await _controller.Approve(claim.Id);  // Await the async method
 
-            //Assert
+            // Assert
             var updatedClaim = _context.Claims.Find(claim.Id); // Fetch updated claim
-            var redirectResult = Assert.IsType<RedirectToActionResult>(result);
-            Assert.Equal("List", redirectResult.ActionName); 
-            Assert.Equal("Approved", updatedClaim.Status);
-            Assert.Equal("Your claim has been approved by HR", _controller.TempData["Message"]);
-            Assert.Equal("success", _controller.TempData["MessageType"]);
-
-
+            var redirectResult = Assert.IsType<RedirectToActionResult>(result);  // Assert the result is a RedirectToActionResult
+            Assert.Equal("List", redirectResult.ActionName);  // Ensure it redirects to the "List" action
+            Assert.Equal("Approved", updatedClaim.Status);  // Check that the status was updated to "Approved"
+            Assert.Equal("Claim has been approved", _controller.TempData["Message"]);  // Check the TempData message
+            Assert.Equal("success", _controller.TempData["MessageType"]);  // Check the TempData message type
         }
+
+
     }
 }
+

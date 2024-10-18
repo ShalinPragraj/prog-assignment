@@ -60,10 +60,13 @@ namespace TaskOneDraft.Areas.Identity.Pages.Account
             public string Email { get; set; }
 
             [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 8)]
             [DataType(DataType.Password)]
+            [RegularExpression(@"^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*(),.?""':;{}|<>]).*$",
+     ErrorMessage = "Password must contain at least one letter, one number, and one special character.")]
             [Display(Name = "Password")]
             public string Password { get; set; }
+
 
             [DataType(DataType.Password)]
             [Display(Name = "Confirm password")]
@@ -130,15 +133,8 @@ namespace TaskOneDraft.Areas.Identity.Pages.Account
                     await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
                         $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
 
-                    if (_userManager.Options.SignIn.RequireConfirmedAccount)
-                    {
-                        return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
-                    }
-                    else
-                    {
-                        await _signInManager.SignInAsync(user, isPersistent: false);
-                        return LocalRedirect(returnUrl);
-                    }
+                    // Redirect to a confirmation page instead of logging in immediately
+                    return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
                 }
 
                 // Add errors if user creation fails
@@ -148,15 +144,9 @@ namespace TaskOneDraft.Areas.Identity.Pages.Account
                 }
             }
 
-            // Add validation errors to log
-            foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-            {
-                _logger.LogError(error.ErrorMessage);
-            }
-
-            // If we got this far, something failed, redisplay the form
             return Page();
         }
+
 
         private ApplicationUser CreateUser()
         {

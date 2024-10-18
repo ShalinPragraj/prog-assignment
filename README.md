@@ -192,14 +192,6 @@ tutorialsEU - C#
 ->Link: https://youtu.be/pigM1PojI0Q?si=jBQaXlZNmV2NaAcH
 
 ---------------------------------------------------------------------------
-Changes based on feedback:
-->I have used identity to store user data to the tables in my database.
-->I have changed the layout to be more seamless to users.
-->The design is more intuitive to users as the register and login is now located in the nav bar.
-->The design is structured as a website with buttons in the nav bar informing users on what each page does.
-->There is error and exception handling as users will need to enter the correct details when registering and logging in as well as when submitting claims as a lecturer or approving and rejecting claims as a programme coordinator or academic manager
-
----------------------------------------------------------------------------
 Frameworks and plugins used:
 <?xml version="1.0" encoding="utf-8" ?>
 <configuration>
@@ -208,9 +200,18 @@ Frameworks and plugins used:
     </startup>
 </configuration>
 ---------------------------------------------------------------------------
+Changes based on feedback:
+->I have used identity to store user data to the tables in my database.
+->I have changed the layout to be more seamless to users.
+->The design is more intuitive to users as the register and login is now located in the nav bar.
+->The design is structured as a website with buttons in the nav bar informing users on what each page does.
+->There is error and exception handling as users will need to enter the correct details when registering and logging in as well as when submitting claims as a lecturer or approving and rejecting claims as a programme coordinator or academic manager
+
+---------------------------------------------------------------------------
 Developer info
 Name: Shalin Saul Pragraj
 Email: ST10039022@vcconnect.edu.za
+
 ---------------------------------------------------------------------------
 Github Repository link:
 https://github.com/VCWVL/prog6212-part-2-st10039022.git

@@ -42,15 +42,15 @@
 
                 <div class="form-group">
                     <label asp-for="Input.Role" class="control-label"></label>
-                    <select asp-for="Input.Role" class="form-control">
-                        <option value="">-- Select a Role --</option>
-                        <option value="Admin">Admin</option>
+                    <select asp-for="Input.Role" class="form-control" required>
+                        <option value="" disabled selected hidden>-- Select a Role --</option> 
                         <option value="Lecturer">Lecturer</option>
-                        <option value="Programme Coordinator">Programme Coordinator</option> <!-- Updated -->
+                        <option value="Programme Coordinator">Programme Coordinator</option>
                         <option value="Academic Manager">Academic Manager</option>
                     </select>
                     <span asp-validation-for="Input.Role" class="text-danger"></span>
                 </div>
+
 
                 <button type="submit" class="btn btn-primary">Register</button>
             </form>

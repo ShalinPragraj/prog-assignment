@@ -3,8 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskOneDraft.Areas.Identity.Data;
 using TaskOneDraft.Models;
-using System.Diagnostics; // For logging
-using System.IO; // For file handling
+using System.Diagnostics; 
+using System.IO;
 
 namespace TaskOneDraft.Controllers
 {
@@ -42,7 +42,7 @@ namespace TaskOneDraft.Controllers
                     claims.FilePath = await HandleFileUploads(claims); // Handle file uploads
 
                     // Add claim to context and save changes
-                    await _context.Claims.AddAsync(claims); // Use AddAsync for better performance
+                    await _context.Claims.AddAsync(claims); 
                     await _context.SaveChangesAsync();
                     Debug.WriteLine("Claim Saved Successfully");
 

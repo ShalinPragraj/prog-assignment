@@ -5,7 +5,7 @@
 }
 <h2>Submit Claims</h2>
 
-<form asp-controller = "Claims" asp-action="Claims" method="post" enctype="multipart/form-data" id="claimForm">
+<form asp-controller="Claims" asp-action="Claims" method="post" enctype="multipart/form-data" id="claimForm">
     <div asp-validation-summary="All" class="text-danger"></div>
     <div class="form-group">
         <label asp-for="LecturerID"></label>
@@ -64,9 +64,7 @@
 </form>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    @await Html.PartialAsync("_ValidationScriptsPartial")
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
@@ -96,6 +94,39 @@
                         "progressBar": true
                     });
                     return; // Prevent further execution
+                }
+
+                // File validation logic
+                var fileInput = document.querySelector('input[type="file"]');
+                var files = fileInput.files;
+                var allowedExtensions = ['.pdf', '.docx', '.xlsx'];
+                var maxFileSize = 5 * 1024 * 1024; // 5MB
+
+                for (var i = 0; i < files.length; i++) {
+                    var file = files[i];
+
+                    // Check file size
+                    if (file.size > maxFileSize) {
+                        toastr.error('File size exceeds the 5MB limit.', 'File Error', {
+                            "positionClass": "toast-top-right",
+                            "timeOut": "5000",
+                            "closeButton": true,
+                            "progressBar": true
+                        });
+                        return false;
+                    }
+
+                    // Check file extension
+                    var fileExtension = file.name.split('.').pop().toLowerCase();
+                    if (!allowedExtensions.includes('.' + fileExtension)) {
+                        toastr.error('Invalid file type. Only PDF, DOCX, and XLSX are allowed.', 'File Error', {
+                            "positionClass": "toast-top-right",
+                            "timeOut": "5000",
+                            "closeButton": true,
+                            "progressBar": true
+                        });
+                        return false;
+                    }
                 }
 
                 // If valid, calculate total amount

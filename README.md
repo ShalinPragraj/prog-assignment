@@ -205,13 +205,9 @@ Name: Shalin Saul Pragraj
 Email: ST10039022@vcconnect.edu.za
 
 ---------------------------------------------------------------------------
-Frameworks and plugins used:
-<?xml version="1.0" encoding="utf-8" ?>
-<configuration>
-    <startup> 
-        <supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.7.2" />
-    </startup>
-</configuration>
+Frameworks:
+eeee
+
 ---------------------------------------------------------------------------
 Github Repository link:
 https://github.com/VCWVL/prog6212-part-2-st10039022.git

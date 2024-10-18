@@ -10,8 +10,8 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
-using System.Collections.Generic; // Added for IList
-using System.Linq; // Added for ToList
+using System.Collections.Generic; 
+using System.Linq; 
 using TaskOneDraft.Areas.Identity.Data;
 
 namespace TaskOneDraft.Areas.Identity.Pages.Account
@@ -124,8 +124,6 @@ namespace TaskOneDraft.Areas.Identity.Pages.Account
                     return Page();
                 }
             }
-
-            // If we got this far, something failed, redisplay form
             return Page();
         }
     }

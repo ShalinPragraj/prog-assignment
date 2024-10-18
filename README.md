@@ -16,24 +16,29 @@ The application does the following:
 Version:
 Microsoft Visual Studio Community 2022 (64-bit) - Current
 Version 17.11.0
+
 ---------------------------------------------------------------------------
 Hardware specs:
 1.8 GHz or faster processor. Quad-core or better recommended.
 2 GB of RAM.8GB of RAM recommended.
 20 to 50GB of available hard disk space.
 Install Microsoft Visual Studio Community 2012 on a Solid State Drive(SSD) for better performance.
+
 ---------------------------------------------------------------------------
 Software specs
 Windows 10 version 1703 or higher: Home, Professional, Education, and Enterprise (LTSC and S are not supported).
 Windows 11 version 21H2 or higher: Home, Pro, Pro Education, Pro for Workstations, Enterprise, and Education.
+
 ---------------------------------------------------------------------------
 Installation Instructions:
 Microsoft Visual Studio 2022 is required
 Microsoft Visual Studio Community 2022 (64-bit) - Current
 Version 17.11.0
+
 ---------------------------------------------------------------------------
 How to run the program:
 Once the project/solution is opened, click on 'Start' towards the upper center of visual studio.
+
 ---------------------------------------------------------------------------
 Login:
 Once the program is running, and the home page of the web browser is displayed, you will first have to create
@@ -48,6 +53,7 @@ and you will then be allowed to login.
 You will then go to the login web page, which is done by clicking on the login button on the top right of the web page. 
 Here, you will enter your email and password. If the email and password is correct, you will be logged in. 
 You will also be redirected to the home page. You can use all the functionalities of the web application from this point.
+
 ---------------------------------------------------------------------------
 Steps to use the application:
 Once you are at the home page, you must follow the following steps to use the application:
@@ -58,6 +64,7 @@ Once you are at the home page, you must follow the following steps to use the ap
 	5) Submit claims
 	6) Approve and reject claims
 	7) Track claim status
+ 
 ---------------------------------------------------------------------------
 1) Home Page
 This is the page that you will be greeted with when you enter the web application. This is a hub for the you to access all the web
@@ -77,6 +84,7 @@ the aim of this function is to allow admins to create roles for the web app.
 
 Steps to use the application (For admins creating roles)
          1) You will have to enter the name of the role you want to create then click the create role button and the role will be created.
+	 
 ---------------------------------------------------------------------------
 
 3) Register
@@ -96,6 +104,7 @@ Steps to use the application(For the register web page)
 
 NOTE: If any information is not entered in the textboxes, an error will appear telling the user to enter the information
       that was missed.
+      
 ---------------------------------------------------------------------------
 4) Login
 You will have to click on the login button on the top right of the web page. Once this is done,
@@ -113,6 +122,7 @@ Steps to use the application(For the login screen)
 
 NOTE: If any information is not entered in the textboxes, an error will appear telling the user to enter the information
       that was missed.
+      
 ---------------------------------------------------------------------------
 5) Submit claims (When logged in as a lecturer)
 You will have to click on the Submit Claims button on the top left hand side of the webpage next to the Home button.
@@ -121,6 +131,7 @@ The aim of this function is to allow the user to Submit a claim on the web app.
 
 Steps to use the application(Submitting claims)
 	1) You will have to enter all your information including hours worked and the start and end date of your work period on the website
+ 
 ---------------------------------------------------------------------------
 6) Track Claims (as a lecturer)
 This is done on the Verify claims page.
@@ -136,6 +147,7 @@ The aim of this function is to allow the programme coordinator or academic manag
 Steps to use the application(For approving and rejecting claims)
 	1) When the approve or reject button is clicked, the claim status will change from pending to approved or rejected.
 	2) This will then reflect for the lecturer who submitted the claim.
+ 
 ---------------------------------------------------------------------------
 FAQs
 1) Question:
@@ -178,6 +190,7 @@ Coders Media
 tutorialsEU - C#
 -> YouTube Channel, Create DROPDOWNS in ASP.NET Core using DropDownList and GetEnumSelectList!
 ->Link: https://youtu.be/pigM1PojI0Q?si=jBQaXlZNmV2NaAcH
+
 ---------------------------------------------------------------------------
 Changes based on feedback:
 ->I have used identity to store user data to the tables in my database.
@@ -185,10 +198,7 @@ Changes based on feedback:
 ->The design is more intuitive to users as the register and login is now located in the nav bar.
 ->The design is structured as a website with buttons in the nav bar informing users on what each page does.
 ->There is error and exception handling as users will need to enter the correct details when registering and logging in as well as when submitting claims as a lecturer or approving and rejecting claims as a programme coordinator or academic manager
----------------------------------------------------------------------------
-Developer info
-Name: Shalin Saul Pragraj
-Email: ST10039022@vcconnect.edu.za
+
 ---------------------------------------------------------------------------
 Frameworks and plugins used:
 <?xml version="1.0" encoding="utf-8" ?>
@@ -197,6 +207,10 @@ Frameworks and plugins used:
         <supportedRuntime version="v4.0" sku=".NETFramework,Version=v4.7.2" />
     </startup>
 </configuration>
+---------------------------------------------------------------------------
+Developer info
+Name: Shalin Saul Pragraj
+Email: ST10039022@vcconnect.edu.za
 ---------------------------------------------------------------------------
 Github Repository link:
 https://github.com/VCWVL/prog6212-part-2-st10039022.git

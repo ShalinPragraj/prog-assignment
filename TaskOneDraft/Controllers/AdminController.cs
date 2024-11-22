@@ -5,6 +5,8 @@ using System.Globalization;
 using System.Text;
 using TaskOneDraft.Areas.Identity.Data;
 using TaskOneDraft.Models;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
 
 namespace TaskOneDraft.Controllers
 {
@@ -159,6 +161,68 @@ namespace TaskOneDraft.Controllers
             var fileName = $"ApprovedClaims_{DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture)}.csv";
 
             return File(csvData, "text/csv", fileName);
+        }
+
+        // Action to generate PDF file for approved claims
+        public async Task<IActionResult> ExportApprovedClaimsToPdf()
+        {
+            var approvedClaims = await _context.Claims
+                .Where(c => c.Status == "Approved")
+                .ToListAsync();
+
+            if (!approvedClaims.Any())
+            {
+                TempData["Message"] = "No approved claims available to export.";
+                TempData["MessageType"] = "info";
+                return RedirectToAction(nameof(HRDashboard));
+            }
+
+            using (MemoryStream memoryStream = new MemoryStream())
+            {
+                // Create a new PDF document
+                Document pdfDoc = new Document(PageSize.A4, 25, 25, 30, 30);
+                PdfWriter writer = PdfWriter.GetInstance(pdfDoc, memoryStream);
+                pdfDoc.Open();
+
+                // Add Title
+                pdfDoc.Add(new Paragraph("Approved Claims Report")
+                {
+                    Font = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18),
+                    Alignment = Element.ALIGN_CENTER
+                });
+                pdfDoc.Add(new Paragraph($"Generated on: {DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}\n\n"));
+
+                // Create a table
+                PdfPTable table = new PdfPTable(8); // Number of columns
+                table.WidthPercentage = 100;
+                table.AddCell("Lecturer ID");
+                table.AddCell("First Name");
+                table.AddCell("Last Name");
+                table.AddCell("Period Start");
+                table.AddCell("Period End");
+                table.AddCell("Hours Worked");
+                table.AddCell("Rate Per Hour");
+                table.AddCell("Total Amount");
+
+                // Add data rows
+                foreach (var claim in approvedClaims)
+                {
+                    table.AddCell(claim.LecturerID);
+                    table.AddCell(claim.FirstName);
+                    table.AddCell(claim.LastName);
+                    table.AddCell(claim.ClaimsPeriodStart.ToString("yyyy-MM-dd"));
+                    table.AddCell(claim.ClaimsPeriodEnd.ToString("yyyy-MM-dd"));
+                    table.AddCell(claim.HoursWorked.ToString());
+                    table.AddCell(claim.RatePerHour.ToString("C", CultureInfo.InvariantCulture));
+                    table.AddCell(claim.TotalAmount.ToString("C", CultureInfo.InvariantCulture));
+                }
+
+                pdfDoc.Add(table);
+                pdfDoc.Close();
+
+                // Return the PDF file
+                return File(memoryStream.ToArray(), "application/pdf", $"ApprovedClaims_{DateTime.Now:yyyyMMddHHmmss}.pdf");
+            }
         }
     }
 }

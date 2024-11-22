@@ -6,9 +6,20 @@
 
 <p>Welcome to the HR Dashboard. Here you can manage approved claims and lecturer data.</p>
 
-<a href="@Url.Action("ExportApprovedClaimsToCsv", "Admin")" class="btn btn-primary">
-    Export Approved Claims to CSV
-</a>
+<div class="mt-4">
+    <a href="@Url.Action("ExportApprovedClaimsToCsv", "Admin")" class="btn btn-primary">
+        Export Approved Claims to CSV
+    </a>
+    <a href="@Url.Action("ExportApprovedClaimsToPdf", "Admin")" class="btn btn-secondary">
+        Export Approved Claims to PDF
+    </a>
+</div>
+
+<div class="mt-5">
+    <a href="@Url.Action("Lecturers", "Admin")" class="btn btn-info">
+        Manage Lecturers
+    </a>
+</div>
 
 @section Scripts {
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>

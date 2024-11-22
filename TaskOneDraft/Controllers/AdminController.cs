@@ -224,5 +224,48 @@ namespace TaskOneDraft.Controllers
                 return File(memoryStream.ToArray(), "application/pdf", $"ApprovedClaims_{DateTime.Now:yyyyMMddHHmmss}.pdf");
             }
         }
+
+        // Action to generate PDF for a single claim
+        public async Task<IActionResult> GenerateInvoice(int id)
+        {
+            var claim = await _context.Claims.FindAsync(id);
+            if (claim == null || claim.Status != "Approved")
+            {
+                TempData["Message"] = "Claim not found or is not approved.";
+                TempData["MessageType"] = "error";
+                return RedirectToAction("List", "Claims");
+            }
+
+            using (MemoryStream memoryStream = new MemoryStream())
+            {
+                // Create a new PDF document
+                Document pdfDoc = new Document(PageSize.A4, 25, 25, 30, 30);
+                PdfWriter writer = PdfWriter.GetInstance(pdfDoc, memoryStream);
+                pdfDoc.Open();
+
+                // Add Title
+                pdfDoc.Add(new Paragraph("Invoice")
+                {
+                    Font = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 18),
+                    Alignment = Element.ALIGN_CENTER
+                });
+                pdfDoc.Add(new Paragraph($"Generated on: {DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)}\n\n"));
+
+                // Add Claim Details
+                pdfDoc.Add(new Paragraph($"Lecturer ID: {claim.LecturerID}"));
+                pdfDoc.Add(new Paragraph($"Lecturer Name: {claim.FirstName} {claim.LastName}"));
+                pdfDoc.Add(new Paragraph($"Claims Period: {claim.ClaimsPeriodStart:yyyy-MM-dd} to {claim.ClaimsPeriodEnd:yyyy-MM-dd}"));
+                pdfDoc.Add(new Paragraph($"Hours Worked: {claim.HoursWorked}"));
+                pdfDoc.Add(new Paragraph($"Rate Per Hour: {claim.RatePerHour:C}"));
+                pdfDoc.Add(new Paragraph($"Total Amount: {claim.TotalAmount:C}"));
+                pdfDoc.Add(new Paragraph($"Description: {claim.DescriptionOfWork}\n\n"));
+
+                pdfDoc.Close();
+
+                // Return the PDF file
+                var fileName = $"Invoice_{claim.LecturerID}_{DateTime.Now:yyyyMMddHHmmss}.pdf";
+                return File(memoryStream.ToArray(), "application/pdf", fileName);
+            }
+        }
     }
 }

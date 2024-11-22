@@ -7,16 +7,6 @@ namespace TaskOneDraft.Validators
     {
         public ClaimsValidator()
         {
-            // Validation for Hours Worked
-            RuleFor(x => x.HoursWorked)
-                .InclusiveBetween(1, 200)
-                .WithMessage("Hours worked must be between 1 and 200.");
-
-            // Validation for Rate Per Hour
-            RuleFor(x => x.RatePerHour)
-                .InclusiveBetween(50, 1000)
-                .WithMessage("Hourly rate must be between 50 and 1000.");
-
             // Ensure Claims Period Start is before End Date
             RuleFor(x => x.ClaimsPeriodStart)
                 .LessThanOrEqualTo(x => x.ClaimsPeriodEnd)

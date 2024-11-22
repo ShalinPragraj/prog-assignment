@@ -16,10 +16,9 @@
             <th>Period Start</th>
             <th>Period End</th>
             <th>Hours Worked</th>
-            <th>Rate per Hour</th>
+            <th>Rate Per Hour</th>
             <th>Total Amount</th>
             <th>Description</th>
-            <th>File</th>
             <th>Status</th>
             <th>Actions</th>
         </tr>
@@ -38,43 +37,37 @@
                 <td>@claim.RatePerHour</td>
                 <td>@claim.TotalAmount</td>
                 <td>@claim.DescriptionOfWork</td>
+                <td>@claim.Status</td>
                 <td>
-                    @if (!string.IsNullOrEmpty(claim.FilePath))
-                    {
-                        <a href="@Url.Content("~/uploads/" + claim.FilePath)">Download</a>
-                    }
-                    else
-                    {
-                        <span>No file</span>
-                    }
-                </td>
-                <td>
-                    @if (!string.IsNullOrEmpty(claim.Status))
-                    {
-                        <span>@claim.Status</span>
-                    }
-                    else
-                    {
-                        <span>Pending</span>
-                    }
-                </td>
-                <td>
+                    <!-- Automate Verification Button -->
+                    <form asp-action="AutomateVerification" method="post" style="display:inline;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@claim.Id" />
+                        <button type="submit" class="btn btn-primary">Automate Verification</button>
+                    </form>
+
+                    <!-- Approve and Reject Buttons -->
                     @if (User.IsInRole("Programme Coordinator") || User.IsInRole("Academic Manager") || User.IsInRole("Admin"))
                     {
-                        <form action="@Url.Action("Approve", new { id = claim.Id })" method="post" style="display:inline;">
+                        <form asp-action="Approve" method="post" style="display:inline;">
                             @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@claim.Id" />
                             <button type="submit" class="btn btn-success">Approve</button>
                         </form>
-                        <form action="@Url.Action("Reject", new { id = claim.Id })" method="post" style="display:inline;">
+
+                        <form asp-action="Reject" method="post" style="display:inline;">
                             @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@claim.Id" />
                             <button type="submit" class="btn btn-danger">Reject</button>
                         </form>
                     }
 
+                    <!-- Delete Button -->
                     @if (User.IsInRole("Admin"))
                     {
-                        <form action="@Url.Action("Delete", new { id = claim.Id })" method="post" style="display:inline;">
+                        <form asp-action="Delete" method="post" style="display:inline;">
                             @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@claim.Id" />
                             <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this claim?');">Delete</button>
                         </form>
                     }
@@ -85,17 +78,6 @@
 </table>
 
 @section Scripts {
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
-
-    <style>
-        .toast-custom {
-            font-size: 20px;
-            width: 400px;
-        }
-    </style>
-
     <script>
         $(document).ready(function () {
             var message = '@TempData["Message"]';

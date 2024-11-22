@@ -22,6 +22,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="8.0.3" />
     <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.EntityFrameworkCore" Version="8.0.3" />
+    <PackageReference Include="Stateless" Version="5.16.0" />
     <PackageReference Include="toastr" Version="2.1.1" />
   </ItemGroup>
 

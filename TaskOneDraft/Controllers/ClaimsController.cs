@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
@@ -14,9 +15,10 @@ namespace TaskOneDraft.Controllers
 
         public ClaimsController(ApplicationDbContext context, IWebHostEnvironment webHostEnvironment)
         {
-            _context = context;
-            _webHostEnvironment = webHostEnvironment;
+            _context = context ?? throw new ArgumentNullException(nameof(context));
+            _webHostEnvironment = webHostEnvironment ?? throw new ArgumentNullException(nameof(webHostEnvironment));
         }
+
 
         // GET: Claims/SubmitClaims (For Lecturer)
         [Authorize(Roles = "Lecturer, Admin")]
@@ -32,15 +34,15 @@ namespace TaskOneDraft.Controllers
         {
             Debug.WriteLine("Form Submitted");
 
-            // Pre-calculate TotalAmount before validation
-            claims.TotalAmount = claims.HoursWorked * claims.RatePerHour;
-
             if (ModelState.IsValid)
             {
                 try
                 {
-                    // Handle file uploads and set file path
-                    claims.FilePath = await HandleFileUploads(claims);
+                    // Calculate total amount
+                    claims.TotalAmount = claims.HoursWorked * claims.RatePerHour;
+
+                    // Set default status as Pending
+                    claims.Status = "Pending";
 
                     // Add the claim to the database
                     await _context.Claims.AddAsync(claims);
@@ -52,7 +54,7 @@ namespace TaskOneDraft.Controllers
                     TempData["Message"] = "Claim submitted successfully!";
                     TempData["MessageType"] = "success";
 
-                    return RedirectToAction(nameof(ClaimSubmitted));
+                    return RedirectToAction(nameof(List));
                 }
                 catch (Exception ex)
                 {
@@ -78,49 +80,6 @@ namespace TaskOneDraft.Controllers
             return View(claims); // Return the form with validation errors if any
         }
 
-        // Helper method to handle file uploads
-        private async Task<string> HandleFileUploads(Claims claims)
-        {
-            if (claims.SupportingDocuments != null && claims.SupportingDocuments.Any())
-            {
-                string uploadPath = Path.Combine(_webHostEnvironment.WebRootPath, "uploads");
-
-                if (!Directory.Exists(uploadPath))
-                {
-                    Directory.CreateDirectory(uploadPath);
-                }
-
-                var filePaths = new List<string>();
-
-                foreach (var file in claims.SupportingDocuments)
-                {
-                    if (file.Length > 0)
-                    {
-                        string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                        string filePath = Path.Combine(uploadPath, fileName);
-
-                        using (var stream = new FileStream(filePath, FileMode.Create))
-                        {
-                            await file.CopyToAsync(stream);
-                        }
-
-                        filePaths.Add(fileName);
-                    }
-                }
-
-                // Join multiple file paths if needed
-                return string.Join(";", filePaths);
-            }
-
-            return null;
-        }
-
-        // GET: Claims/ClaimSubmitted (Confirmation Page)
-        public IActionResult ClaimSubmitted()
-        {
-            return View();
-        }
-
         // GET: Claims/List (For All Roles)
         [Authorize(Roles = "Lecturer, Programme Coordinator, Academic Manager, Admin")]
         public async Task<IActionResult> List()
@@ -142,11 +101,10 @@ namespace TaskOneDraft.Controllers
                 return RedirectToAction("List");
             }
 
-            // Approve the claim
             claim.Status = "Approved";
             await _context.SaveChangesAsync();
 
-            TempData["Message"] = "Claim has been approved successfully!";
+            TempData["Message"] = "Claim approved successfully!";
             TempData["MessageType"] = "success";
             return RedirectToAction("List");
         }
@@ -164,11 +122,10 @@ namespace TaskOneDraft.Controllers
                 return RedirectToAction("List");
             }
 
-            // Reject the claim
             claim.Status = "Rejected";
             await _context.SaveChangesAsync();
 
-            TempData["Message"] = "Claim has been rejected.";
+            TempData["Message"] = "Claim rejected successfully!";
             TempData["MessageType"] = "error";
             return RedirectToAction("List");
         }
@@ -189,22 +146,38 @@ namespace TaskOneDraft.Controllers
             _context.Claims.Remove(claim);
             await _context.SaveChangesAsync();
 
-            TempData["Message"] = "Claim has been deleted";
+            TempData["Message"] = "Claim deleted successfully!";
             TempData["MessageType"] = "success";
             return RedirectToAction("List");
         }
 
-        // POST: Claims/DeleteAll (For Admins)
+        // POST: Claims/AutomateVerification
         [HttpPost]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> DeleteAllClaims()
+        [Authorize(Roles = "Programme Coordinator, Academic Manager, Admin")]
+        public async Task<IActionResult> AutomateVerification(int id)
         {
-            var allClaims = await _context.Claims.ToListAsync();
-            _context.Claims.RemoveRange(allClaims);
-            await _context.SaveChangesAsync();
+            var claim = await _context.Claims.FindAsync(id);
+            if (claim == null)
+            {
+                TempData["Message"] = "Claim not found";
+                TempData["MessageType"] = "error";
+                return RedirectToAction("List");
+            }
 
-            TempData["Message"] = "All claims have been deleted";
-            TempData["MessageType"] = "success";
+            if (claim.HoursWorked > 200 || claim.RatePerHour > 1000)
+            {
+                claim.Status = "Rejected";
+                TempData["Message"] = "Claim automatically rejected: Hours worked or hourly rate exceeded the allowed limits.";
+                TempData["MessageType"] = "error";
+            }
+            else
+            {
+                claim.Status = "Approved";
+                TempData["Message"] = "Claim automatically approved.";
+                TempData["MessageType"] = "success";
+            }
+
+            await _context.SaveChangesAsync();
             return RedirectToAction("List");
         }
     }

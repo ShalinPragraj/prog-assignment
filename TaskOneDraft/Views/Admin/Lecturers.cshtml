@@ -1,0 +1,32 @@
+﻿@model IEnumerable<TaskOneDraft.Areas.Identity.Data.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Manage Lecturers";
+}
+
+<h2>Manage Lecturers</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var lecturer in Model)
+        {
+            <tr>
+                <td>@lecturer.FirstName @lecturer.LastName</td>
+                <td>@lecturer.Email</td>
+                <td>@lecturer.UserRole</td>
+                <td>
+                    <a asp-action="EditLecturer" asp-route-id="@lecturer.Id" class="btn btn-warning">Edit</a>
+                    <a asp-action="DeleteLecturer" asp-route-id="@lecturer.Id" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

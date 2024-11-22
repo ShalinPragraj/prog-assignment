@@ -18,6 +18,113 @@ namespace TaskOneDraft.Controllers
             _context = context;
         }
 
+        // GET: Admin/HRDashboard
+        public IActionResult HRDashboard()
+        {
+            // Placeholder: Can add dashboard summaries, charts, or quick actions here
+            return View();
+        }
+
+        // GET: Admin/Lecturers
+        public async Task<IActionResult> Lecturers()
+        {
+            var lecturers = await _context.Users
+                .Where(u => u.UserRole == "Lecturer")
+                .ToListAsync();
+
+            return View(lecturers);
+        }
+
+        // GET: Admin/DeleteLecturer
+        public async Task<IActionResult> DeleteLecturer(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                TempData["Message"] = "Lecturer ID is missing.";
+                TempData["MessageType"] = "error";
+                return RedirectToAction(nameof(Lecturers));
+            }
+
+            var lecturer = await _context.Users.FindAsync(id);
+            if (lecturer == null || lecturer.UserRole != "Lecturer")
+            {
+                TempData["Message"] = "Lecturer not found.";
+                TempData["MessageType"] = "error";
+                return RedirectToAction(nameof(Lecturers));
+            }
+
+            return View(lecturer);
+        }
+
+        // POST: Admin/DeleteLecturer
+        [HttpPost, ActionName("DeleteLecturer")]
+        public async Task<IActionResult> ConfirmDeleteLecturer(string id)
+        {
+            var lecturer = await _context.Users.FindAsync(id);
+            if (lecturer == null || lecturer.UserRole != "Lecturer")
+            {
+                TempData["Message"] = "Lecturer not found.";
+                TempData["MessageType"] = "error";
+                return RedirectToAction(nameof(Lecturers));
+            }
+
+            _context.Users.Remove(lecturer);
+            await _context.SaveChangesAsync();
+
+            TempData["Message"] = "Lecturer deleted successfully.";
+            TempData["MessageType"] = "success";
+            return RedirectToAction(nameof(Lecturers));
+        }
+
+        // GET: Admin/EditLecturer
+        public async Task<IActionResult> EditLecturer(string id)
+        {
+            if (string.IsNullOrEmpty(id))
+            {
+                TempData["Message"] = "Lecturer ID is missing.";
+                TempData["MessageType"] = "error";
+                return RedirectToAction(nameof(Lecturers));
+            }
+
+            var lecturer = await _context.Users.FindAsync(id);
+            if (lecturer == null || lecturer.UserRole != "Lecturer")
+            {
+                TempData["Message"] = "Lecturer not found.";
+                TempData["MessageType"] = "error";
+                return RedirectToAction(nameof(Lecturers));
+            }
+
+            return View(lecturer);
+        }
+
+        // POST: Admin/EditLecturer
+        [HttpPost]
+        public async Task<IActionResult> EditLecturer(ApplicationUser lecturer)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View(lecturer);
+            }
+
+            var existingLecturer = await _context.Users.FindAsync(lecturer.Id);
+            if (existingLecturer == null || existingLecturer.UserRole != "Lecturer")
+            {
+                TempData["Message"] = "Lecturer not found.";
+                TempData["MessageType"] = "error";
+                return RedirectToAction(nameof(Lecturers));
+            }
+
+            existingLecturer.FirstName = lecturer.FirstName;
+            existingLecturer.LastName = lecturer.LastName;
+            existingLecturer.Email = lecturer.Email;
+
+            await _context.SaveChangesAsync();
+
+            TempData["Message"] = "Lecturer details updated successfully.";
+            TempData["MessageType"] = "success";
+            return RedirectToAction(nameof(Lecturers));
+        }
+
         // Action to generate CSV file for approved claims
         public async Task<IActionResult> ExportApprovedClaimsToCsv()
         {
@@ -29,7 +136,7 @@ namespace TaskOneDraft.Controllers
             {
                 TempData["Message"] = "No approved claims available to export.";
                 TempData["MessageType"] = "info";
-                return RedirectToAction("HRDashboard"); // Redirect to HR Dashboard (to be created later)
+                return RedirectToAction(nameof(HRDashboard));
             }
 
             var csvBuilder = new StringBuilder();
@@ -52,13 +159,6 @@ namespace TaskOneDraft.Controllers
             var fileName = $"ApprovedClaims_{DateTime.Now.ToString("yyyyMMddHHmmss", CultureInfo.InvariantCulture)}.csv";
 
             return File(csvData, "text/csv", fileName);
-        }
-
-        // Placeholder for HR Dashboard
-        public IActionResult HRDashboard()
-        {
-            // This will be the main dashboard for HR-related features (e.g., view claims, manage lecturers)
-            return View();
         }
     }
 }

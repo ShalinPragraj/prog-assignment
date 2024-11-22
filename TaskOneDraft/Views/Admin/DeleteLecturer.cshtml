@@ -1,0 +1,21 @@
+﻿@model TaskOneDraft.Areas.Identity.Data.ApplicationUser
+
+@{
+    ViewData["Title"] = "Delete Lecturer";
+}
+
+<h2>Delete Lecturer</h2>
+
+<p>Are you sure you want to delete the following lecturer?</p>
+
+<div>
+    <strong>Name:</strong> @Model.FirstName @Model.LastName<br />
+    <strong>Email:</strong> @Model.Email<br />
+    <strong>Role:</strong> @Model.UserRole<br />
+</div>
+
+<form asp-action="DeleteLecturer" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Lecturers" class="btn btn-secondary">Cancel</a>
+</form>

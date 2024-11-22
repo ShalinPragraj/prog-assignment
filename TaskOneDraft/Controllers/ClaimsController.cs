@@ -48,7 +48,7 @@ namespace TaskOneDraft.Controllers
 
                     Debug.WriteLine("Claim Saved Successfully");
 
-                    //Toastr success notification
+                    // Toastr success notification
                     TempData["Message"] = "Claim submitted successfully!";
                     TempData["MessageType"] = "success";
 
@@ -70,7 +70,7 @@ namespace TaskOneDraft.Controllers
                                      .SelectMany(v => v.Errors)
                                      .Select(e => e.ErrorMessage)));
 
-                //Toastr error notification for validation failure
+                // Toastr error notification for validation failure
                 TempData["Message"] = "Please correct the errors in the form.";
                 TempData["MessageType"] = "error";
             }
@@ -142,10 +142,19 @@ namespace TaskOneDraft.Controllers
                 return RedirectToAction("List");
             }
 
+            // Automated validation logic
+            if (!IsClaimValid(claim, out string validationMessage))
+            {
+                TempData["Message"] = validationMessage;
+                TempData["MessageType"] = "error";
+                return RedirectToAction("List");
+            }
+
+            // Approve the claim
             claim.Status = "Approved";
             await _context.SaveChangesAsync();
 
-            TempData["Message"] = "Claim has been approved";
+            TempData["Message"] = "Claim has been approved successfully!";
             TempData["MessageType"] = "success";
             return RedirectToAction("List");
         }
@@ -163,12 +172,47 @@ namespace TaskOneDraft.Controllers
                 return RedirectToAction("List");
             }
 
+            // Reject the claim
             claim.Status = "Rejected";
             await _context.SaveChangesAsync();
 
-            TempData["Message"] = "Claim has been rejected";
+            TempData["Message"] = "Claim has been rejected.";
             TempData["MessageType"] = "error";
             return RedirectToAction("List");
+        }
+
+        // Helper Method for Validation
+        private bool IsClaimValid(Claims claim, out string validationMessage)
+        {
+            // validation rules
+            const int minHours = 1;
+            const int maxHours = 200;
+            const int minRate = 50; // Minimum rate per hour
+            const int maxRate = 1000; // Maximum rate per hour
+
+            // Check Hours Worked
+            if (claim.HoursWorked < minHours || claim.HoursWorked > maxHours)
+            {
+                validationMessage = $"Invalid hours worked. Must be between {minHours} and {maxHours}.";
+                return false;
+            }
+
+            // Check Rate Per Hour
+            if (claim.RatePerHour < minRate || claim.RatePerHour > maxRate)
+            {
+                validationMessage = $"Invalid rate per hour. Must be between {minRate} and {maxRate}.";
+                return false;
+            }
+
+            // Check Total Amount Calculation
+            if (claim.TotalAmount != claim.HoursWorked * claim.RatePerHour)
+            {
+                validationMessage = "Total amount does not match the calculated value.";
+                return false;
+            }
+
+            validationMessage = string.Empty; // No validation errors
+            return true;
         }
 
         // POST: Claims/Delete (Only Admin can delete claims)

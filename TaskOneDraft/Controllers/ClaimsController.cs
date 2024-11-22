@@ -32,13 +32,13 @@ namespace TaskOneDraft.Controllers
         {
             Debug.WriteLine("Form Submitted");
 
+            // Pre-calculate TotalAmount before validation
+            claims.TotalAmount = claims.HoursWorked * claims.RatePerHour;
+
             if (ModelState.IsValid)
             {
                 try
                 {
-                    // Calculate total amount
-                    claims.TotalAmount = claims.HoursWorked * claims.RatePerHour;
-
                     // Handle file uploads and set file path
                     claims.FilePath = await HandleFileUploads(claims);
 
@@ -142,14 +142,6 @@ namespace TaskOneDraft.Controllers
                 return RedirectToAction("List");
             }
 
-            // Automated validation logic
-            if (!IsClaimValid(claim, out string validationMessage))
-            {
-                TempData["Message"] = validationMessage;
-                TempData["MessageType"] = "error";
-                return RedirectToAction("List");
-            }
-
             // Approve the claim
             claim.Status = "Approved";
             await _context.SaveChangesAsync();
@@ -179,40 +171,6 @@ namespace TaskOneDraft.Controllers
             TempData["Message"] = "Claim has been rejected.";
             TempData["MessageType"] = "error";
             return RedirectToAction("List");
-        }
-
-        // Helper Method for Validation
-        private bool IsClaimValid(Claims claim, out string validationMessage)
-        {
-            // validation rules
-            const int minHours = 1;
-            const int maxHours = 200;
-            const int minRate = 50; // Minimum rate per hour
-            const int maxRate = 1000; // Maximum rate per hour
-
-            // Check Hours Worked
-            if (claim.HoursWorked < minHours || claim.HoursWorked > maxHours)
-            {
-                validationMessage = $"Invalid hours worked. Must be between {minHours} and {maxHours}.";
-                return false;
-            }
-
-            // Check Rate Per Hour
-            if (claim.RatePerHour < minRate || claim.RatePerHour > maxRate)
-            {
-                validationMessage = $"Invalid rate per hour. Must be between {minRate} and {maxRate}.";
-                return false;
-            }
-
-            // Check Total Amount Calculation
-            if (claim.TotalAmount != claim.HoursWorked * claim.RatePerHour)
-            {
-                validationMessage = "Total amount does not match the calculated value.";
-                return false;
-            }
-
-            validationMessage = string.Empty; // No validation errors
-            return true;
         }
 
         // POST: Claims/Delete (Only Admin can delete claims)

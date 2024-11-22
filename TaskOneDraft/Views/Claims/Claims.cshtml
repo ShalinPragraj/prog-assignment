@@ -1,12 +1,14 @@
 ﻿@model TaskOneDraft.Models.Claims
 
 @{
-    ViewData["Title"] = "Claims";
+    ViewData["Title"] = "Submit Claims";
 }
+
 <h2>Submit Claims</h2>
 
 <form asp-controller="Claims" asp-action="Claims" method="post" enctype="multipart/form-data" id="claimForm">
     <div asp-validation-summary="All" class="text-danger"></div>
+
     <div class="form-group">
         <label asp-for="LecturerID"></label>
         <input asp-for="LecturerID" class="form-control" required />
@@ -50,6 +52,11 @@
     </div>
 
     <div class="form-group">
+        <label for="totalAmount">Total Amount</label>
+        <input type="text" class="form-control" id="totalAmount" readonly />
+    </div>
+
+    <div class="form-group">
         <label asp-for="DescriptionOfWork"></label>
         <input asp-for="DescriptionOfWork" class="form-control" required />
         <span asp-validation-for="DescriptionOfWork" class="text-danger"></span>
@@ -71,32 +78,73 @@
 
     <script>
         $(document).ready(function () {
+            // Show toastr messages
+            var message = '@TempData["Message"]';
+            var messageType = '@TempData["MessageType"]';
+
+            if (message) {
+                if (messageType === 'success') {
+                    toastr.success(message, 'Success', {
+                        "positionClass": "toast-top-right",
+                        "timeOut": "5000",
+                        "closeButton": true,
+                        "progressBar": true
+                    });
+                } else if (messageType === 'error') {
+                    toastr.error(message, 'Error', {
+                        "positionClass": "toast-top-right",
+                        "timeOut": "5000",
+                        "closeButton": true,
+                        "progressBar": true
+                    });
+                }
+            }
+
+            // Auto-calculate total amount
+            $('#hoursWorked, #ratePerHour').on('input', function () {
+                var hoursWorked = parseFloat($('#hoursWorked').val()) || 0;
+                var ratePerHour = parseFloat($('#ratePerHour').val()) || 0;
+                var totalAmount = hoursWorked * ratePerHour;
+
+                $('#totalAmount').val(totalAmount.toFixed(2));
+
+                // Toastr for auto-calculation info
+                toastr.info('Total Amount Calculated: ' + totalAmount.toFixed(2), 'Calculation Info', {
+                    "positionClass": "toast-top-right",
+                    "timeOut": "3000",
+                    "closeButton": true,
+                    "progressBar": true
+                });
+            });
+
+            // Form validation before submission
             $('#claimForm').on('submit', function (event) {
                 event.preventDefault();
 
                 // Clear previous toastr messages
                 toastr.clear();
 
-                // Validate required fields
                 var isValid = true;
+
+                // Check required fields
                 $('#claimForm input[required]').each(function () {
                     if ($(this).val() === '') {
                         isValid = false;
-                        return false; // Break out of the loop
+                        toastr.error('Please fill out all required fields.', 'Form Error', {
+                            "positionClass": "toast-top-right",
+                            "timeOut": "5000",
+                            "closeButton": true,
+                            "progressBar": true
+                        });
+                        return false; // Break the loop
                     }
                 });
 
                 if (!isValid) {
-                    toastr.error('Error: Details missing. Please fill in all required fields.', 'Form Error', {
-                        "positionClass": "toast-top-right",
-                        "timeOut": "5000",
-                        "closeButton": true,
-                        "progressBar": true
-                    });
-                    return; // Prevent further execution
+                    return; // Prevent submission
                 }
 
-                // File validation logic
+                // Check for valid file uploads
                 var fileInput = document.querySelector('input[type="file"]');
                 var files = fileInput.files;
                 var allowedExtensions = ['.pdf', '.docx', '.xlsx'];
@@ -105,7 +153,7 @@
                 for (var i = 0; i < files.length; i++) {
                     var file = files[i];
 
-                    // Check file size
+                    // Validate file size
                     if (file.size > maxFileSize) {
                         toastr.error('File size exceeds the 5MB limit.', 'File Error', {
                             "positionClass": "toast-top-right",
@@ -116,7 +164,7 @@
                         return false;
                     }
 
-                    // Check file extension
+                    // Validate file extension
                     var fileExtension = file.name.split('.').pop().toLowerCase();
                     if (!allowedExtensions.includes('.' + fileExtension)) {
                         toastr.error('Invalid file type. Only PDF, DOCX, and XLSX are allowed.', 'File Error', {
@@ -129,33 +177,17 @@
                     }
                 }
 
-                // If valid, calculate total amount
-                var hoursWorked = parseFloat($('#hoursWorked').val()) || 0;
-                var ratePerHour = parseFloat($('#ratePerHour').val()) || 0;
-                var totalAmount = hoursWorked * ratePerHour;
-
-                // Show amount calculated toastr
-                toastr.success('Total amount due: ' + totalAmount.toFixed(2), 'Amount Calculated', {
+                // Show success toastr and submit the form
+                toastr.success('Submitting your claim...', 'Processing', {
                     "positionClass": "toast-top-right",
-                    "timeOut": "5000",
+                    "timeOut": "3000",
                     "closeButton": true,
                     "progressBar": true
                 });
 
-                // Show submission success toastr after a delay
                 setTimeout(function () {
-                    toastr.success('Claim has been submitted successfully!', 'Submission Successful', {
-                        "positionClass": "toast-top-right",
-                        "timeOut": "5000",
-                        "closeButton": true,
-                        "progressBar": true
-                    });
-
-                    // Delay form submission to allow toastr to show
-                    setTimeout(function () {
-                        $('#claimForm')[0].submit();
-                    }, 1000);
-                }, 1000);
+                    $('#claimForm')[0].submit();
+                }, 1500); // Delay to show toastr
             });
         });
     </script>

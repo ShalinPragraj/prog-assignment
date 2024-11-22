@@ -1,10 +1,9 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 using TaskOneDraft.Areas.Identity.Data;
 using TaskOneDraft.Models;
-using System.Diagnostics; 
-using System.IO;
 
 namespace TaskOneDraft.Controllers
 {
@@ -26,9 +25,10 @@ namespace TaskOneDraft.Controllers
             return View();
         }
 
+        // POST: Claims/SubmitClaims
         [HttpPost]
         [Authorize(Roles = "Lecturer, Admin")]
-        public async Task<IActionResult> Claims(TaskOneDraft.Models.Claims claims)
+        public async Task<IActionResult> Claims(Claims claims)
         {
             Debug.WriteLine("Form Submitted");
 
@@ -38,21 +38,30 @@ namespace TaskOneDraft.Controllers
                 {
                     // Calculate total amount
                     claims.TotalAmount = claims.HoursWorked * claims.RatePerHour;
-                    // No need to set status again, it's already "Pending"
-                    claims.FilePath = await HandleFileUploads(claims); // Handle file uploads
 
-                    // Add claim to context and save changes
-                    await _context.Claims.AddAsync(claims); 
+                    // Handle file uploads and set file path
+                    claims.FilePath = await HandleFileUploads(claims);
+
+                    // Add the claim to the database
+                    await _context.Claims.AddAsync(claims);
                     await _context.SaveChangesAsync();
+
                     Debug.WriteLine("Claim Saved Successfully");
+
+                    //Toastr success notification
+                    TempData["Message"] = "Claim submitted successfully!";
+                    TempData["MessageType"] = "success";
 
                     return RedirectToAction(nameof(ClaimSubmitted));
                 }
                 catch (Exception ex)
                 {
-                    // Log error
+                    // Log any errors
                     Debug.WriteLine("Error saving claim: " + ex.Message);
-                    ModelState.AddModelError(string.Empty, "An error occurred while saving the claim. Please try again.");
+
+                    // Set Toastr error notification
+                    TempData["Message"] = "An error occurred while saving the claim. Please try again.";
+                    TempData["MessageType"] = "error";
                 }
             }
             else
@@ -60,23 +69,28 @@ namespace TaskOneDraft.Controllers
                 Debug.WriteLine("ModelState Invalid: " + string.Join("; ", ModelState.Values
                                      .SelectMany(v => v.Errors)
                                      .Select(e => e.ErrorMessage)));
+
+                //Toastr error notification for validation failure
+                TempData["Message"] = "Please correct the errors in the form.";
+                TempData["MessageType"] = "error";
             }
 
-            return View(claims); // Return view with validation errors
+            return View(claims); // Return the form with validation errors if any
         }
 
-
+        // Helper method to handle file uploads
         private async Task<string> HandleFileUploads(Claims claims)
         {
             if (claims.SupportingDocuments != null && claims.SupportingDocuments.Any())
             {
                 string uploadPath = Path.Combine(_webHostEnvironment.WebRootPath, "uploads");
+
                 if (!Directory.Exists(uploadPath))
                 {
                     Directory.CreateDirectory(uploadPath);
                 }
 
-                var filePaths = new List<string>(); // List to store all file paths
+                var filePaths = new List<string>();
 
                 foreach (var file in claims.SupportingDocuments)
                 {
@@ -90,13 +104,21 @@ namespace TaskOneDraft.Controllers
                             await file.CopyToAsync(stream);
                         }
 
-                        filePaths.Add(fileName); // Store each file path
+                        filePaths.Add(fileName);
                     }
                 }
 
-                return string.Join(";", filePaths); // Join paths with a separator to store multiple files
+                // Join multiple file paths if needed
+                return string.Join(";", filePaths);
             }
+
             return null;
+        }
+
+        // GET: Claims/ClaimSubmitted (Confirmation Page)
+        public IActionResult ClaimSubmitted()
+        {
+            return View();
         }
 
         // GET: Claims/List (For All Roles)
@@ -182,11 +204,6 @@ namespace TaskOneDraft.Controllers
             TempData["Message"] = "All claims have been deleted";
             TempData["MessageType"] = "success";
             return RedirectToAction("List");
-        }
-
-        public IActionResult ClaimSubmitted()
-        {
-            return View();
         }
     }
 }

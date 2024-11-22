@@ -42,7 +42,7 @@
                 <td>
                     @if (!string.IsNullOrEmpty(claim.FilePath))
                     {
-                        <a asp-action="DownloadFile" asp-route-filePath="@claim.FilePath" class="btn btn-secondary btn-sm d-block mb-2">
+                        <a asp-action="DownloadFile" asp-route-filePath="@claim.FilePath" class="btn btn-secondary">
                             Download
                         </a>
                     }
@@ -52,48 +52,49 @@
                     }
                 </td>
                 <td>
-                    <div class="d-flex flex-column align-items-start">
+                    @if (User.IsInRole("Programme Coordinator") || User.IsInRole("Academic Manager") || User.IsInRole("Admin"))
+                    {
                         <!-- Automate Verification Button -->
-                        <form asp-action="AutomateVerification" method="post" class="mb-2">
+                        <form asp-action="AutomateVerification" method="post" style="display:block; margin-bottom:5px;">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="id" value="@claim.Id" />
-                            <button type="submit" class="btn btn-primary btn-sm w-100">Automate Verification</button>
+                            <button type="submit" class="btn btn-primary btn-sm">Automate Verification</button>
+                        </form>
+                    }
+
+                    @if (User.IsInRole("Programme Coordinator") || User.IsInRole("Academic Manager") || User.IsInRole("Admin"))
+                    {
+                        <!-- Approve and Reject Buttons -->
+                        <form asp-action="Approve" method="post" style="display:block; margin-bottom:5px;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@claim.Id" />
+                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
                         </form>
 
-                        <!-- Approve and Reject Buttons -->
-                        @if (User.IsInRole("Programme Coordinator") || User.IsInRole("Academic Manager") || User.IsInRole("Admin"))
-                        {
-                            <form asp-action="Approve" method="post" class="mb-2">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@claim.Id" />
-                                <button type="submit" class="btn btn-success btn-sm w-100">Approve</button>
-                            </form>
+                        <form asp-action="Reject" method="post" style="display:block; margin-bottom:5px;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@claim.Id" />
+                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                        </form>
+                    }
 
-                            <form asp-action="Reject" method="post" class="mb-2">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@claim.Id" />
-                                <button type="submit" class="btn btn-danger btn-sm w-100">Reject</button>
-                            </form>
-                        }
-
+                    @if (User.IsInRole("Admin"))
+                    {
                         <!-- Delete Button -->
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <form asp-action="Delete" method="post" class="mb-2">
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="id" value="@claim.Id" />
-                                <button type="submit" class="btn btn-danger btn-sm w-100" onclick="return confirm('Are you sure you want to delete this claim?');">Delete</button>
-                            </form>
-                        }
+                        <form asp-action="Delete" method="post" style="display:block; margin-bottom:5px;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@claim.Id" />
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this claim?');">Delete</button>
+                        </form>
+                    }
 
+                    @if (claim.Status == "Approved" && User.IsInRole("Admin"))
+                    {
                         <!-- Generate Invoice Button -->
-                        @if (claim.Status == "Approved")
-                        {
-                            <a asp-action="GenerateInvoice" asp-controller="Admin" asp-route-id="@claim.Id" class="btn btn-info btn-sm w-100">
-                                Generate Invoice
-                            </a>
-                        }
-                    </div>
+                        <a asp-action="GenerateInvoice" asp-controller="Admin" asp-route-id="@claim.Id" class="btn btn-info btn-sm" style="display:block; margin-bottom:5px;">
+                            Generate Invoice
+                        </a>
+                    }
                 </td>
             </tr>
         }

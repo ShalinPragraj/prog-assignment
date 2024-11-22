@@ -19,7 +19,6 @@ namespace TaskOneDraft.Controllers
             _webHostEnvironment = webHostEnvironment ?? throw new ArgumentNullException(nameof(webHostEnvironment));
         }
 
-
         // GET: Claims/SubmitClaims (For Lecturer)
         [Authorize(Roles = "Lecturer, Admin")]
         public IActionResult Claims()
@@ -40,6 +39,9 @@ namespace TaskOneDraft.Controllers
                 {
                     // Calculate total amount
                     claims.TotalAmount = claims.HoursWorked * claims.RatePerHour;
+
+                    // Handle file uploads and set file details
+                    claims.FilePath = await HandleFileUploads(claims);
 
                     // Set default status as Pending
                     claims.Status = "Pending";
@@ -80,12 +82,81 @@ namespace TaskOneDraft.Controllers
             return View(claims); // Return the form with validation errors if any
         }
 
+        // Helper method to handle file uploads
+        private async Task<string> HandleFileUploads(Claims claims)
+        {
+            if (claims.SupportingDocuments != null && claims.SupportingDocuments.Any())
+            {
+                string uploadPath = Path.Combine(_webHostEnvironment.WebRootPath, "uploads");
+
+                if (!Directory.Exists(uploadPath))
+                {
+                    Directory.CreateDirectory(uploadPath);
+                }
+
+                var filePaths = new List<string>();
+
+                foreach (var file in claims.SupportingDocuments)
+                {
+                    if (file.Length > 0)
+                    {
+                        string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
+                        string filePath = Path.Combine(uploadPath, fileName);
+
+                        using (var stream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await file.CopyToAsync(stream);
+                        }
+
+                        // Add details to the Claims object
+                        claims.FilePath = filePath;        // Store file path
+                        claims.FileName = file.FileName;   // Store original file name
+                        claims.FileType = file.ContentType; // Store file type 
+                        claims.FileSize = file.Length;      // Store file size in bytes
+
+                        filePaths.Add(fileName);
+                    }
+                }
+
+                // Return concatenated file paths if multiple files are uploaded
+                return string.Join(";", filePaths);
+            }
+
+            return null;
+        }
+
         // GET: Claims/List (For All Roles)
         [Authorize(Roles = "Lecturer, Programme Coordinator, Academic Manager, Admin")]
         public async Task<IActionResult> List()
         {
             var claims = await _context.Claims.ToListAsync();
             return View(claims);
+        }
+
+        // GET: Claims/DownloadFile
+        [Authorize]
+        public IActionResult DownloadFile(string filePath)
+        {
+            if (string.IsNullOrEmpty(filePath))
+            {
+                TempData["Message"] = "File not found.";
+                TempData["MessageType"] = "error";
+                return RedirectToAction("List");
+            }
+
+            var uploadsPath = Path.Combine(_webHostEnvironment.WebRootPath, "uploads");
+            var fullPath = Path.Combine(uploadsPath, filePath);
+
+            if (!System.IO.File.Exists(fullPath))
+            {
+                TempData["Message"] = "File not found on the server.";
+                TempData["MessageType"] = "error";
+                return RedirectToAction("List");
+            }
+
+            var fileBytes = System.IO.File.ReadAllBytes(fullPath);
+            var fileName = Path.GetFileName(fullPath);
+            return File(fileBytes, "application/octet-stream", fileName);
         }
 
         // POST: Claims/Approve

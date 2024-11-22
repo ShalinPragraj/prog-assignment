@@ -27,7 +27,9 @@ namespace TaskOneDraft.Models
         public int TotalAmount { get; set; }
         public string? DescriptionOfWork { get; set; }
         public string? FilePath { get; set; } // For storing the path to the uploaded file
-
+        public string? FileName { get; set; } 
+        public string? FileType { get; set; } 
+        public long? FileSize { get; set; }
 
         [NotMapped]
         public List<IFormFile> SupportingDocuments { get; set; }

@@ -1,0 +1,48 @@
+﻿@{
+    ViewData["Title"] = "HR Dashboard";
+}
+
+<h2>HR Dashboard</h2>
+
+<p>Welcome to the HR Dashboard. Here you can manage approved claims and lecturer data.</p>
+
+<a href="@Url.Action("ExportApprovedClaimsToCsv", "Admin")" class="btn btn-primary">
+    Export Approved Claims to CSV
+</a>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+
+    <script>
+        $(document).ready(function () {
+            var message = '@TempData["Message"]';
+            var messageType = '@TempData["MessageType"]';
+
+            if (message) {
+                if (messageType === 'success') {
+                    toastr.success(message, 'Success', {
+                        "positionClass": "toast-top-right",
+                        "timeOut": "5000",
+                        "closeButton": true,
+                        "progressBar": true
+                    });
+                } else if (messageType === 'info') {
+                    toastr.info(message, 'Info', {
+                        "positionClass": "toast-top-right",
+                        "timeOut": "5000",
+                        "closeButton": true,
+                        "progressBar": true
+                    });
+                } else if (messageType === 'error') {
+                    toastr.error(message, 'Error', {
+                        "positionClass": "toast-top-right",
+                        "timeOut": "5000",
+                        "closeButton": true,
+                        "progressBar": true
+                    });
+                }
+            }
+        });
+    </script>
+}
